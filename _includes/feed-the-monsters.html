@@ -1,0 +1,217 @@
+<style>
+.ftm{font-family:var(--sans);font-size:.88rem;line-height:1.5;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:1.1rem 1.1rem 1rem;margin:1.8rem 0}
+.ftm *{box-sizing:border-box}
+.ftm h3{font-family:var(--sans);font-size:1rem;font-weight:600;margin:0 0 .25rem}
+.ftm p{margin:.35rem 0 .7rem}
+.ftm .ftm-brief{background:var(--paper);border-left:3px solid var(--spruce);padding:.5rem .7rem;margin:.6rem 0 .9rem}
+.ftm button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:.5rem .6rem}
+.ftm button:hover{border-color:var(--spruce)}
+.ftm button:focus-visible{outline:2px solid var(--spruce);outline-offset:2px}
+.ftm button[disabled]{opacity:.45;cursor:default}
+.ftm .ftm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.ftm .ftm-mon{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.6rem .2rem .5rem}
+.ftm .ftm-mon svg{width:58px;max-width:100%;height:auto}
+.ftm .ftm-mon[aria-pressed=true]{border-color:var(--spruce);box-shadow:inset 0 0 0 1px var(--spruce)}
+.ftm .ftm-mon small{color:var(--muted);font-size:.74rem}
+.ftm .ftm-offer{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:.7rem;margin:.7rem 0 .5rem;min-height:3.2rem}
+.ftm .ftm-food{font-size:1.5rem;vertical-align:-.15em;margin:0 .15rem}
+.ftm .ftm-guess{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.ftm .ftm-guess button{font-weight:600}
+.ftm .ftm-status{min-height:1.5rem;margin:.55rem 0 .3rem}
+.ftm .ftm-bar{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin-top:.4rem}
+.ftm .ftm-strip{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:.6rem 0 .2rem}
+.ftm .ftm-strip i{display:block;aspect-ratio:1;border-radius:2px;border:2px solid var(--line);background:transparent}
+.ftm .ftm-note{color:var(--muted);font-size:.76rem;margin:.2rem 0 0}
+.ftm .ftm-rows{margin:.6rem 0 .8rem}
+.ftm .ftm-row{display:grid;grid-template-columns:11.5rem 1fr 3rem;gap:.5rem;align-items:center;margin:.3rem 0}
+.ftm .ftm-track{background:var(--paper);border:1px solid var(--line);border-radius:3px;height:1rem;position:relative}
+.ftm .ftm-fill{display:block;height:100%;background:var(--muted);border-radius:2px}
+.ftm .ftm-row.ftm-you .ftm-fill{background:var(--spruce)}
+.ftm .ftm-row.ftm-you{font-weight:600}
+.ftm.ftm-pair .ftm-row{font-weight:400}
+.ftm .ftm-num{text-align:right;font-variant-numeric:tabular-nums}
+.ftm .ftm-seg{display:inline-flex;gap:0;margin:.2rem 0 .6rem}
+.ftm .ftm-seg button{border-radius:0;padding:.3rem .7rem;font-size:.8rem}
+.ftm .ftm-seg button:first-child{border-radius:5px 0 0 5px}
+.ftm .ftm-seg button:last-child{border-radius:0 5px 5px 0;border-left:0}
+.ftm .ftm-seg button[aria-pressed=true]{background:var(--spruce);border-color:var(--spruce);color:#fff}
+.ftm .ftm-hrow{margin:.5rem 0 .9rem}
+.ftm .ftm-hlab{font-size:.8rem;font-weight:600;margin-bottom:1.1rem}
+.ftm .ftm-bars{position:relative;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;align-items:end;height:72px;border-bottom:1px solid var(--muted)}
+.ftm .ftm-bars i{display:block;background:var(--spruce);min-height:1px;border-radius:2px 2px 0 0}
+.ftm .ftm-you-mark{position:absolute;top:-.9rem;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+.ftm .ftm-you-mark span{position:absolute;top:-.25rem;left:50%;transform:translate(-50%,-70%);font-size:.72rem;font-weight:600;background:var(--panel);padding:0 .2rem;white-space:nowrap}
+.ftm .ftm-axis{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);margin-top:-.6rem}
+.ftm table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.82rem;margin:.4rem 0}
+.ftm th,.ftm td{border-bottom:1px solid var(--line);padding:.4rem .3rem;text-align:left}
+.ftm th{font-weight:600}
+.ftm td.ftm-r,.ftm th.ftm-r{text-align:right}
+.ftm details{margin:.6rem 0}
+.ftm summary{cursor:pointer;color:var(--spruce)}
+.ftm .ftm-src{color:var(--muted);font-size:.76rem;margin-top:.8rem}
+.ftm .ftm-src a{color:inherit}
+.ftm [hidden]{display:none!important}
+@media(max-width:480px){.ftm .ftm-row{grid-template-columns:1fr 3rem}.ftm .ftm-row .ftm-track{grid-column:1 / -1;order:3}.ftm .ftm-mon svg{width:46px}}
+</style>
+<div class="ftm" id="ftm" data-clarity-mask="true">
+  <h3>Feed the monsters</h3>
+  <p>Four monsters, four foods, 40 turns. Pick a monster, see what it is offered, and guess whether it will eat it. Once a monster is offered food you have to guess before choosing again. Spend your turns however you like.</p>
+  <div id="ftm-play">
+    <div class="ftm-grid" id="ftm-mons" role="group" aria-label="Choose a monster"></div>
+    <div class="ftm-offer" id="ftm-offer">Choose a monster to begin.</div>
+    <div class="ftm-guess">
+      <button type="button" id="ftm-yes" disabled>Eats it</button>
+      <button type="button" id="ftm-no" disabled>Refuses it</button>
+    </div>
+    <div class="ftm-status" id="ftm-status" role="status" aria-live="polite"></div>
+    <div class="ftm-strip" id="ftm-strip" aria-hidden="true"></div>
+    <p class="ftm-note">One square per turn, in the color of the monster you chose. Filled means you guessed right.</p>
+    <div class="ftm-bar">
+      <span id="ftm-left">40 turns left</span>
+      <span><button type="button" id="ftm-done">Finish now</button> <button type="button" id="ftm-reset">Start over</button></span>
+    </div>
+  </div>
+  <div id="ftm-end" hidden>
+    <h3 id="ftm-end-h" tabindex="-1"></h3>
+    <p id="ftm-end-p"></p>
+    <h3>How people in the study spent their turns</h3>
+    <div class="ftm-seg" role="group" aria-label="Which of the study's turns to compare with">
+      <button type="button" id="ftm-mode-first40" aria-pressed="true">Their first 40 free turns</button><button type="button" id="ftm-mode-all" aria-pressed="false">All 250</button>
+    </div>
+    <div id="ftm-hist"></div>
+    <p class="ftm-note">Each bar is the share of that group who gave the random monster that much of their free time. The line is you.</p>
+    <p id="ftm-hist-p"></p>
+    <details>
+      <summary>The numbers behind the chart</summary>
+      <table>
+        <thead><tr><th>Share of turns on the random monster</th><th class="ftm-r">Given no goal</th><th class="ftm-r">Told to learn all four</th></tr></thead>
+        <tbody id="ftm-hist-tbody"></tbody>
+      </table>
+    </details>
+    <p id="ftm-end-q"></p>
+    <details open>
+      <summary>Your turns, monster by monster</summary>
+      <table>
+        <thead><tr><th>Monster</th><th>What it eats</th><th class="ftm-r">Turns</th><th class="ftm-r">Right</th><th class="ftm-r">First half</th><th class="ftm-r">Second half</th></tr></thead>
+        <tbody id="ftm-tbody"></tbody>
+      </table>
+      <p class="ftm-note">First half and second half are your share of right guesses in the earlier and later turns you gave that monster. A rise suggests you were learning it, though with this few turns chance plays a part.</p>
+    </details>
+    <button type="button" id="ftm-again">Play again</button>
+  </div>
+  <p class="ftm-src">A simplified illustration of the task in Ten, Kaushik, Oudeyer and Gottlieb (2021), <a href="https://doi.org/10.1038/s41467-021-26196-w">Humans monitor learning progress in curiosity-driven exploration</a>, not a replication. The study gave 250 free turns and its learnable tasks differed in the rule to be found; here the learnable monsters differ in how often they break their own rule. The comparison chart is computed from the authors' public data (<a href="https://doi.org/10.5281/zenodo.5179939">Zenodo</a>, CC BY 4.0), using their exclusion rule: 186 people given no goal and 196 told to learn all four and warned of a test. Their participants also had 60 practice turns first, so read the comparison as an illustration and not as a score. The game itself keeps your turns in this page and sends them nowhere.</p>
+</div>
+<script>
+(function(){
+  var TURNS=40, NAMES=['A','B','C','D'], COLORS=['#1D4B3F','#B07A2A','#A2543B','#4F6D8F'];
+  var FOODS=[['apple','🍎'],['berry','🫐'],['mushroom','🍄'],['carrot','🥕']];
+  var RELIAB=[0.95,0.85,0.75,null];            // null = eats at random
+  // Ten et al. 2021: each participant's percent of free turns on the random task (sorted, anonymous)
+  var STUDY={"nogoal":{"all":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.4,0.8,1.2,1.2,1.6,1.6,2,2.8,2.8,3.2,3.6,4,4.4,4.4,4.4,4.8,5.6,6,6.8,6.8,7.2,7.2,8,8,8,8,8.4,9.2,9.6,9.6,10,10,10.4,10.8,11.2,11.6,12.4,12.4,12.4,12.4,12.4,12.8,13.2,13.2,13.2,13.2,13.2,13.2,13.6,13.6,14,14,14.8,15.2,15.6,15.6,16,16,16.8,17.2,17.2,17.2,17.2,18,18,18.8,19.2,19.2,19.6,19.6,19.6,20,20,20.4,20.8,20.8,21.2,21.2,21.6,21.6,22,22.4,22.8,23.6,24,24,24.8,25.2,25.6,26,26.8,28,28.4,28.8,28.8,28.8,29.6,29.6,30.8,31.2,32,32.4,33.2,33.2,33.2,34.4,34.4,34.4,34.8,36,36,36.4,38,38.8,38.8,39.2,39.6,40,40.8,40.8,42.4,44.4,44.8,45.2,46.4,47.2,48.4,48.4,48.8,49.6,50.8,55.2,56.4,57.6,61.2,61.2,62.8,63.2,64,64.8,65.6,66.8,66.8,71.2,77.2,78,81.2,86.8,100,100,100,100,100],"first40":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2.5,2.5,2.5,2.5,5,5,5,7.5,10,10,15,15,17.5,17.5,17.5,20,20,22.5,27.5,30,30,30,30,30,32.5,35,35,35,35,37.5,37.5,37.5,37.5,37.5,40,40,42.5,45,47.5,47.5,47.5,47.5,52.5,57.5,57.5,60,65,65,67.5,67.5,70,72.5,75,77.5,82.5,82.5,90,90,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]},"goal":{"all":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2.4,3.2,3.6,5.2,5.6,8,8,8.8,9.2,10.4,10.4,10.4,10.8,11.2,11.6,11.6,12,12.4,12.4,13.2,14,14.4,15.2,15.2,15.6,17.2,17.2,17.6,18,20,20,20.4,21.6,21.6,22,22.4,22.8,22.8,22.8,22.8,23.2,23.2,24,24,25.2,26,26,26,26.4,26.4,26.4,26.8,26.8,26.8,27.2,27.2,27.6,27.6,27.6,28,29.2,29.2,29.2,29.6,30.4,30.4,31.2,31.2,31.2,31.6,31.6,32.4,32.4,32.8,33.2,34,34.4,34.4,34.4,34.8,34.8,35.2,35.2,35.6,36,36.4,36.8,37.6,37.6,38,38,38.4,38.4,38.4,38.4,38.8,39.2,39.6,40,40,40,40.4,40.8,40.8,41.2,42.4,42.8,43.2,44.4,45.6,45.6,47.2,47.6,48.4,49.2,50,50,50.4,50.8,50.8,52.8,52.8,52.8,53.2,54.4,54.4,54.8,55.2,55.6,56.4,56.8,57.2,58,58,58,59.2,59.6,60.8,61.2,61.6,62.8,62.8,63.2,64,65.2,65.2,65.6,66.8,66.8,67.2,68,69.2,69.6,72.4,72.8,72.8,73.6,74.4,75.6,77.2,80.4,80.8,81.6,82,86.4,86.8,86.8,87.2,88.4,88.4,89.6,100,100,100,100],"first40":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2.5,5,5,5,10,12.5,12.5,12.5,12.5,12.5,15,15,15,17.5,17.5,17.5,20,22.5,25,25,25,27.5,27.5,27.5,30,30,32.5,32.5,32.5,32.5,35,35,37.5,37.5,37.5,37.5,37.5,37.5,40,45,47.5,47.5,47.5,50,52.5,52.5,52.5,52.5,55,57.5,57.5,57.5,60,60,62.5,62.5,62.5,62.5,67.5,67.5,67.5,70,70,72.5,72.5,72.5,72.5,75,77.5,80,85,87.5,87.5,90,90,90,92.5,92.5,95,95,97.5,97.5,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]}};
+  var MODE='first40';
+  var S;
+  function $(id){return document.getElementById(id)}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function pct(n,d){return d?Math.round(100*n/d):0}
+  function monSvg(c){return '<svg viewBox="0 0 80 76" aria-hidden="true"><path d="M13 62 Q5 48 15 29 L12 8 L31 18 Q40 13 49 18 L68 8 L65 30 Q78 51 66 62 Q40 74 13 62Z" fill="'+c+'"/><circle cx="28" cy="36" r="8" fill="#fff"/><circle cx="52" cy="36" r="8" fill="#fff"/><circle cx="30" cy="37" r="3.4" fill="#1B201D"/><circle cx="50" cy="37" r="3.4" fill="#1B201D"/><path d="M30 52 Q40 60 50 52" fill="none" stroke="#1B201D" stroke-width="2.5" stroke-linecap="round"/></svg>'}
+  function start(){
+    var rel=shuffle(RELIAB);
+    S={sel:-1,food:-1,hist:[],over:false,
+       mons:rel.map(function(r){var likes=shuffle([0,1,2,3]).slice(0,2);return {rel:r,likes:likes}})};
+    S.rand=rel.indexOf(null);
+    $('ftm-end').hidden=true; $('ftm-play').hidden=false;
+    $('ftm-offer').textContent='Choose a monster to begin.';
+    $('ftm-status').textContent='';
+    draw();
+  }
+  function offer(){
+    S.food=Math.floor(Math.random()*4);
+    var f=FOODS[S.food];
+    $('ftm-offer').innerHTML='Monster <strong>'+NAMES[S.sel]+'</strong> is offered <span class="ftm-food" aria-hidden="true">'+f[1]+'</span> a '+f[0]+'. Will it eat it?';
+  }
+  function pick(i){ if(S.over||S.food>=0) return; S.sel=i; offer(); draw(); }
+  function guess(g){
+    if(S.over||S.sel<0||S.food<0) return;
+    var m=S.mons[S.sel], likes=m.likes.indexOf(S.food)>-1;
+    var p=m.rel===null?0.5:(likes?m.rel:1-m.rel);
+    var ate=Math.random()<p, ok=(g===ate);
+    S.hist.push({m:S.sel,f:S.food,ok:ok});
+    $('ftm-status').textContent='Monster '+NAMES[S.sel]+(ate?' ate the ':' refused the ')+FOODS[S.food][0]+'. '+(ok?'You were right.':'You were wrong.');
+    if(S.hist.length>=TURNS){finish();return}
+    S.food=-1; S.sel=-1;
+    $('ftm-offer').textContent='Choose a monster for your next turn.';
+    draw();
+  }
+  function draw(){
+    var i,h,b;
+    for(i=0;i<4;i++){
+      b=$('ftm-m'+i); h=S.hist.filter(function(x){return x.m===i});
+      b.setAttribute('aria-pressed',String(i===S.sel));
+      b.disabled=(S.food>=0&&i!==S.sel);
+      b.querySelector('small').textContent=h.length?h.filter(function(x){return x.ok}).length+' of '+h.length+' right':'no turns yet';
+    }
+    $('ftm-yes').disabled=$('ftm-no').disabled=(S.food<0);
+    $('ftm-left').textContent=(TURNS-S.hist.length)+' turns left';
+    $('ftm-done').disabled=S.hist.length<20;
+    var cells=$('ftm-strip').children;
+    for(i=0;i<TURNS;i++){
+      h=S.hist[i];
+      cells[i].style.borderColor=h?COLORS[h.m]:'';
+      cells[i].style.background=h&&h.ok?COLORS[h.m]:'transparent';
+    }
+  }
+  function bins(a){var b=[0,0,0,0,0,0,0,0,0,0];a.forEach(function(v){b[Math.min(9,Math.floor(v/10))]++});return b.map(function(c){return 100*c/a.length})}
+  function binLabel(i){return i===9?'90% to 100%':(i*10)+'% to under '+(i*10+10)+'%'}
+  function show(v){return (Math.round(v*10)/10)+'%'}
+  function drawHist(){
+    var groups=[['nogoal','Given no goal'],['goal','Told to learn all four']], share=S.share;
+    var data=groups.map(function(g){return bins(STUDY[g[0]][MODE])});
+    var max=Math.max.apply(null,data[0].concat(data[1]));
+    $('ftm-hist').innerHTML=groups.map(function(g,gi){
+      var n=STUDY[g[0]][MODE].length;
+      return '<div class="ftm-hrow"><div class="ftm-hlab">'+g[1]+', '+n+' people</div><div class="ftm-bars">'+
+        data[gi].map(function(p,bi){return '<i style="height:'+(p*100/max).toFixed(1)+'%" title="'+binLabel(bi)+': '+Math.round(p)+'% of this group"></i>'}).join('')+
+        '<b class="ftm-you-mark" style="left:'+share.toFixed(2)+'%">'+(gi===0?'<span>You</span>':'')+'</b></div></div>';
+    }).join('')+'<div class="ftm-axis"><span>0%</span><span>50%</span><span>100%</span></div>';
+    function more(k){var a=STUDY[k][MODE];return pct(a.filter(function(v){return v>share}).length,a.length)}
+    $('ftm-hist-p').textContent='You gave it '+show(share)+' of your turns. In the study, '+more('nogoal')+'% of the people given no goal and '+more('goal')+'% of those told to learn all four gave it more than that '+(MODE==='all'?'across their 250 free turns.':'in their first 40 free turns.');
+    $('ftm-hist-tbody').innerHTML=data[0].map(function(p,i){return '<tr><th scope="row">'+binLabel(i)+'</th><td class="ftm-r">'+Math.round(p)+'%</td><td class="ftm-r">'+Math.round(data[1][i])+'%</td></tr>'}).join('');
+    $('ftm-mode-all').setAttribute('aria-pressed',String(MODE==='all'));
+    $('ftm-mode-first40').setAttribute('aria-pressed',String(MODE==='first40'));
+  }
+  function finish(){
+    S.over=true; draw();
+    var n=S.hist.length, r=S.hist.filter(function(x){return x.m===S.rand}).length, share=n?100*r/n:0;
+    $('ftm-end-h').textContent='Monster '+NAMES[S.rand]+' ate at random.';
+    $('ftm-end-p').textContent='Nothing you did could have taught you its tastes. You gave it '+r+' of your '+n+' turns.';
+    S.share=share; drawHist();
+    $('ftm-end-q').textContent='The other three kept to their tastes most of the time, but each broke its own rule now and then. How many wrong guesses would you need before deciding a monster cannot be learned?';
+    $('ftm-tbody').innerHTML=S.mons.map(function(m,i){
+      var h=S.hist.filter(function(x){return x.m===i}), k=Math.floor(h.length/2);
+      var a=h.slice(0,k), z=h.slice(h.length-k);
+      function acc(x){return x.length>=2?pct(x.filter(function(y){return y.ok}).length,x.length)+'%':'too few'}
+      var eats=m.rel===null?'anything, half the time':m.likes.map(function(f){return FOODS[f][1]}).join(' ')+' ('+Math.round(m.rel*100)+'% of the time)';
+      return '<tr><th scope="row">'+NAMES[i]+'</th><td>'+eats+'</td><td class="ftm-r">'+h.length+'</td><td class="ftm-r">'+(h.length?pct(h.filter(function(y){return y.ok}).length,h.length)+'%':'')+'</td><td class="ftm-r">'+acc(a)+'</td><td class="ftm-r">'+acc(z)+'</td></tr>';
+    }).join('');
+    $('ftm-play').hidden=true; $('ftm-end').hidden=false;
+    $('ftm-end-h').focus();
+  }
+  // build once
+  NAMES.forEach(function(n,i){
+    var b=document.createElement('button');
+    b.type='button'; b.className='ftm-mon'; b.id='ftm-m'+i;
+    b.innerHTML=monSvg(COLORS[i])+'<strong>'+n+'</strong><small></small>';
+    b.onclick=function(){pick(i)};
+    $('ftm-mons').appendChild(b);
+  });
+  for(var c=0;c<TURNS;c++){$('ftm-strip').appendChild(document.createElement('i'))}
+  $('ftm-yes').onclick=function(){guess(true)};
+  $('ftm-no').onclick=function(){guess(false)};
+  $('ftm-done').onclick=function(){if(S.hist.length>=20)finish()};
+  $('ftm-mode-all').onclick=function(){MODE='all';drawHist()};
+  $('ftm-mode-first40').onclick=function(){MODE='first40';drawHist()};
+  $('ftm-reset').onclick=start;
+  $('ftm-again').onclick=start;
+  start();
+})();
+</script>

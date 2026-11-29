@@ -1,0 +1,100 @@
+<style>
+.pk{font-family:var(--sans);font-size:.88rem;line-height:1.5;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:1.1rem 1.1rem 1rem;margin:1.8rem 0}
+.pk *{box-sizing:border-box}
+.pk h3{font-family:var(--sans);font-size:1rem;font-weight:600;margin:0 0 .25rem}
+.pk p{margin:.35rem 0 .7rem}
+.pk button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--paper);padding:.3rem .7rem;font-size:.8rem}
+.pk button:hover{border-color:var(--spruce)}
+.pk button:focus-visible{outline:2px solid var(--spruce);outline-offset:2px}
+.pk .pk-seg{display:inline-flex;margin:.2rem 0 .7rem}
+.pk .pk-seg button:first-child{border-radius:5px 0 0 5px}
+.pk .pk-seg button:last-child{border-radius:0 5px 5px 0;border-left:0}
+.pk .pk-seg button[aria-pressed=true]{background:var(--spruce);border-color:var(--spruce);color:#fff}
+.pk .pk-row{margin:.15rem 0 .45rem}
+.pk .pk-lab{display:flex;justify-content:space-between;gap:.5rem;font-size:.82rem}
+.pk .pk-lab small{color:var(--muted);font-size:.76rem}
+.pk .pk-lab span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pk .pk-tool .pk-lab b{color:var(--spruce)}
+.pk .pk-track{position:relative;height:26px;background:var(--paper);border:1px solid var(--line);border-radius:3px;margin-top:.15rem}
+.pk .pk-tool .pk-track{border-color:var(--spruce)}
+.pk .pk-track i{position:absolute;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--spruce);opacity:.55;cursor:pointer}
+.pk.pk-picked .pk-track i{opacity:.14}
+.pk.pk-picked .pk-track i.pk-on{opacity:1;background:var(--ink);width:11px;height:11px;margin-left:-5.5px;margin-top:-1px;z-index:2}
+.pk .pk-axis{position:relative;height:1.2rem;font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.pk .pk-axis span{position:absolute;transform:translateX(-50%)}
+.pk .pk-axis span:first-child{transform:none}
+.pk .pk-axis span:last-child{transform:translateX(-100%)}
+.pk .pk-note{color:var(--muted);font-size:.76rem;margin:.2rem 0 0}
+.pk .pk-status{background:var(--paper);border-left:3px solid var(--spruce);padding:.5rem .7rem;margin:.7rem 0 .5rem;min-height:2.6rem}
+.pk table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.82rem;margin:.4rem 0}
+.pk th,.pk td{border-bottom:1px solid var(--line);padding:.4rem .3rem;text-align:left}
+.pk td.pk-r,.pk th.pk-r{text-align:right}
+.pk details{margin:.6rem 0}
+.pk summary{cursor:pointer;color:var(--spruce)}
+.pk .pk-src{color:var(--muted);font-size:.76rem;margin-top:.8rem}
+.pk .pk-src a{color:inherit}
+</style>
+<figure class="pk" id="pk" data-clarity-mask="true">
+  <h3>What a pickaxe opens</h3>
+  <p>Each dot is one player, placed at the move on which they first did the thing named on the left. Point at a dot, or tap it, to follow that player down the chart.</p>
+  <div class="pk-seg" role="group" aria-label="Which players to show">
+    <button type="button" id="pk-b-children" aria-pressed="true">Children</button><button type="button" id="pk-b-adults" aria-pressed="false">Adults</button>
+  </div>
+  <div id="pk-rows"></div>
+  <div class="pk-axis" id="pk-axis" aria-hidden="true"></div>
+  <p class="pk-note">Moves played, counted across all of a player's games.</p>
+  <p class="pk-status" id="pk-status" role="status" aria-live="polite"></p>
+  <details>
+    <summary>The numbers behind the chart</summary>
+    <table>
+      <thead><tr><th>Milestone</th><th class="pk-r">Children who did</th><th class="pk-r">Median move</th><th class="pk-r">Adults who did</th><th class="pk-r">Median move</th></tr></thead>
+      <tbody id="pk-tbody"></tbody>
+    </table>
+  </details>
+  <p class="pk-src">Counted from the public gameplay logs of Lidayan, Du, Kosoy, Rufova, Abbeel and Gopnik (2026), <a href="https://github.com/alyd/humans_in_crafter_data">Humans in Crafter dataset</a>, MIT license: 26 children and 23 adults. The counts are mine and do not appear in the paper. Stone and coal cannot be mined without a pickaxe, and iron needs a stone one. The adults played about twice as many moves as the children, so compare the two groups with care.</p>
+</figure>
+<script>
+(function(){
+  var DATA={"children":[[2262,10,127,150,259,320,1199,1996,null],[1200,5,54,110,261,328,null,null,null],[2530,13,99,242,268,659,683,null,null],[3959,16,75,241,269,416,1256,null,null],[4307,21,94,305,332,1426,1687,2958,null],[1051,5,20,350,366,null,645,null,null],[2169,11,50,239,447,825,null,1069,null],[1657,8,62,145,571,722,null,null,null],[2765,16,325,622,791,1484,1482,null,null],[2331,11,115,864,869,995,1014,null,null],[1271,7,33,166,1057,1099,null,null,null],[4480,18,161,1130,1145,2496,2525,null,null],[2641,14,501,539,1149,2385,2586,null,null],[4523,22,241,1292,1308,2064,2082,null,null],[2832,17,217,488,1351,null,null,null,null],[2689,16,334,419,1438,null,null,null,null],[2925,17,1120,1315,1464,null,null,null,null],[2463,12,85,796,1656,1666,1677,null,null],[3553,21,1522,1708,2373,null,null,null,null],[3450,18,120,525,null,null,null,null,null],[1785,9,226,288,null,null,null,null,null],[2767,14,416,960,null,null,null,null,null],[1201,7,142,538,null,null,null,null,null],[1178,6,382,null,null,null,null,null,null],[4614,23,48,160,null,null,null,null,null],[1290,7,39,null,null,null,null,null,null]],"adults":[[4572,16,41,99,115,584,744,875,null],[4606,17,35,120,132,215,143,3808,3862],[4373,20,21,225,241,259,null,307,null],[4760,26,256,287,333,4228,4258,4466,null],[4962,22,77,398,400,457,4104,null,null],[4504,15,74,124,401,3182,null,3275,null],[5092,23,77,119,417,1136,1264,1248,2585],[4853,24,138,420,428,863,2486,null,null],[4982,25,66,153,495,3281,1702,3334,null],[4945,25,33,63,508,2098,2094,null,null],[5420,22,40,149,529,580,561,2068,null],[5477,24,408,560,581,751,609,840,null],[4819,21,185,319,582,4740,null,4782,null],[4977,22,59,474,754,3685,null,null,null],[4653,20,93,336,831,936,1249,1436,3036],[4077,20,86,921,935,null,null,null,null],[4863,23,203,424,1041,1105,null,null,null],[5128,28,167,1162,1170,null,null,null,null],[4870,26,382,664,1285,null,null,null,null],[4362,20,109,236,1541,1582,1709,2437,null],[4966,23,465,655,1608,1617,2013,3680,null],[4249,13,25,105,1927,1931,1940,2773,2830],[4040,21,94,474,2287,null,null,null,null]]};
+  var MILE=[['Collect wood','',0],['Place a table','needs wood',0],['Make a wood pickaxe','needs a table',1],['Collect stone','needs a wood pickaxe',0],['Collect coal','needs a wood pickaxe',0],['Make a stone pickaxe','needs stone',1],['Collect iron','needs a stone pickaxe',0]];
+  var XMAX=5500, G='children', picked=-1;
+  function $(id){return document.getElementById(id)}
+  function fmt(n){return n.toLocaleString('en-US')}
+  function median(a){a=a.slice().sort(function(x,y){return x-y});var n=a.length;return n?(n%2?a[(n-1)/2]:Math.round((a[n/2-1]+a[n/2])/2)):null}
+  function reached(g,m){return DATA[g].map(function(p){return p[2+m]}).filter(function(v){return v!==null})}
+  function draw(){
+    var P=DATA[G];
+    $('pk-rows').innerHTML=MILE.map(function(m,mi){
+      var n=reached(G,mi).length;
+      return '<div class="pk-row'+(m[2]?' pk-tool':'')+'"><div class="pk-lab"><b>'+m[0]+(m[1]?' <small>'+m[1]+'</small>':'')+'</b><span>'+n+' of '+P.length+'</span></div><div class="pk-track">'+
+        P.map(function(p,pi){var v=p[2+mi];return v===null?'':'<i data-p="'+pi+'" style="left:'+(100*v/XMAX).toFixed(2)+'%;top:'+(2+(pi%3)*6)+'px"'+(pi===picked?' class="pk-on"':'')+'></i>'}).join('')+'</div></div>';
+    }).join('');
+    $('pk').className='pk'+(picked>=0?' pk-picked':'');
+    $('pk-b-children').setAttribute('aria-pressed',String(G==='children'));
+    $('pk-b-adults').setAttribute('aria-pressed',String(G==='adults'));
+    status();
+  }
+  function status(){
+    var P=DATA[G], who=G==='children'?'child':'adult';
+    if(picked<0){
+      var n=reached(G,2).length;
+      $('pk-status').textContent=(n===P.length?'All '+n:n+' of the '+P.length)+' '+G+' made a wood pickaxe. Nobody in either group collected stone or coal before making one.';
+      return;
+    }
+    var p=P[picked], did=[], not=[];
+    MILE.forEach(function(m,mi){var v=p[2+mi]; if(v===null) not.push(m[0].toLowerCase()); else did.push(m[0].toLowerCase()+' at move '+fmt(v))});
+    $('pk-status').textContent='This '+who+' played '+fmt(p[0])+' moves over '+p[1]+' games. First time for each: '+did.join(', ')+'.'+(not.length?' Never did: '+not.join(', ')+'.':'');
+  }
+  function pick(pi){picked=pi; draw()}
+  $('pk-rows').addEventListener('click',function(e){var t=e.target; if(t.tagName==='I'){var pi=+t.getAttribute('data-p'); pick(pi===picked?-1:pi)} else pick(-1)});
+  $('pk-rows').addEventListener('mouseover',function(e){var t=e.target; if(t.tagName==='I'){var pi=+t.getAttribute('data-p'); if(pi!==picked) pick(pi)}});
+  $('pk-b-children').onclick=function(){G='children';picked=-1;draw()};
+  $('pk-b-adults').onclick=function(){G='adults';picked=-1;draw()};
+  $('pk-axis').innerHTML=[0,1000,2000,3000,4000,5000].map(function(v){return '<span style="left:'+(100*v/XMAX).toFixed(2)+'%">'+fmt(v)+'</span>'}).join('');
+  $('pk-tbody').innerHTML=MILE.map(function(m,mi){
+    var c=reached('children',mi), a=reached('adults',mi);
+    return '<tr><th scope="row">'+m[0]+'</th><td class="pk-r">'+c.length+' of '+DATA.children.length+'</td><td class="pk-r">'+(c.length?fmt(median(c)):'')+'</td><td class="pk-r">'+a.length+' of '+DATA.adults.length+'</td><td class="pk-r">'+(a.length?fmt(median(a)):'')+'</td></tr>';
+  }).join('');
+  draw();
+})();
+</script>
