@@ -15,11 +15,13 @@ The authors call the third one empowerment. Making a pickaxe, for example, lets 
 
 The researchers found that the variety of situations players encountered eventually leveled off, while their ability to influence the environment continued to increase. They suggest that novelty might be more important early in exploration and control more important later. It's difficult to tell whether players actively sought that control or simply acquired it as they got further into the game, but I like the distinction.
 
-Reading this, I was reminded of James March's 1991 paper on exploration and exploitation. Companies need to spend some of their resources experimenting with new ideas, developing products, and acquiring new capabilities (exploration). They also need to make use of what they already know how to do (exploitation). March's argument was that both are necessary, but they compete for the same resources.
+I've taught exploration and exploitation in strategic management, but I hadn't given much thought to whether we might be looking for different things at different stages of exploration.
 
-Daniel Levinthal and Daniel Schliesmann recently added an interesting complication. Finding something promising and figuring out whether it really is promising are different problems. Sometimes a company benefits from trying more things. Sometimes it benefits from sticking with what it's doing long enough to understand whether it works.
+The framework goes back to James March's 1991 paper. Companies need to spend some of their resources experimenting with new ideas, developing products, and acquiring new capabilities (exploration). They also need to make use of what they already know how to do (exploitation). March's argument was that both are necessary, but they compete for the same resources.
 
-All of this made me wonder how we decide what is worth exploring next.
+This made me wonder whether there was more to the distinction than how much time we spend trying new things. Daniel Levinthal and Daniel Schliesmann's recent paper in *Organization Science* takes a different look at the problem. They distinguish between finding something promising and figuring out whether it really is promising. Sometimes a company benefits from trying more things. Sometimes it benefits from sticking with what it's doing long enough to understand whether it works.
+
+Their argument gives us a good reason to stick with something even when it doesn't seem to be working. But it also made me wonder how we would recognize something that wasn't worth sticking with. I found an experiment in the cognitive science literature that looks at this problem.
 
 ## What do monsters eat?
 
@@ -49,7 +51,7 @@ When a company struggles to make money from a new business, should it give it mo
 
 I face a similar problem in research. When I repeatedly fail to find evidence of a relationship, I need to distinguish between a relationship that is difficult to detect, one that doesn't exist, and one that my current data cannot adequately capture. Each calls for a different response.
 
-What I find interesting about reading these papers together is that deciding what to explore next involves assessing both the potential of an opportunity and our current ability to pursue it.
+What I like about putting these papers together is that they make me think differently about what I learn from failure. A company can learn a great deal about its own limitations without learning much about the attractiveness of a market. A researcher can learn a great deal about the limitations of a dataset without learning much about the relationship they're studying.
 
 The fourth monster will still eat at random tomorrow. The coal might be worth coming back to.
 

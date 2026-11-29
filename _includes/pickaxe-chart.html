@@ -6,9 +6,9 @@
 .pk button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--paper);padding:.3rem .7rem;font-size:.8rem}
 .pk button:hover{border-color:var(--spruce)}
 .pk button:focus-visible{outline:2px solid var(--spruce);outline-offset:2px}
-.pk .pk-seg{display:inline-flex;margin:.2rem 0 .7rem}
-.pk .pk-seg button:first-child{border-radius:5px 0 0 5px}
-.pk .pk-seg button:last-child{border-radius:0 5px 5px 0;border-left:0}
+.pk .pk-seg{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 .7rem}
+.pk .pk-seg button{border-radius:5px}
+.pk .pk-scale{font-weight:600;color:var(--ink)}
 .pk .pk-seg button[aria-pressed=true]{background:var(--spruce);border-color:var(--spruce);color:#fff}
 .pk .pk-row{margin:.15rem 0 .45rem}
 .pk .pk-lab{display:flex;justify-content:space-between;gap:.5rem;font-size:.82rem}
@@ -37,65 +37,86 @@
 </style>
 <figure class="pk" id="pk" data-clarity-mask="true">
   <h3>What a pickaxe opens</h3>
-  <p>Each dot is one player, placed at the move on which they first did the thing named on the left. Point at a dot, or tap it, to follow that player down the chart.</p>
+  <p>Each dot is one player, placed at the point where they first did the thing named on the left. Point at a dot, or tap it, to follow that player down the chart.</p>
   <div class="pk-seg" role="group" aria-label="Which players to show">
-    <button type="button" id="pk-b-children" aria-pressed="true">Children</button><button type="button" id="pk-b-adults" aria-pressed="false">Adults</button>
+    <button type="button" data-g="children" aria-pressed="true">Children</button>
+    <button type="button" data-g="adults" aria-pressed="false">Adults</button>
+    <button type="button" data-g="random" aria-pressed="false">AI: random</button>
+    <button type="button" data-g="reward" aria-pressed="false">AI: reward</button>
+    <button type="button" data-g="noveld" aria-pressed="false">AI: novelty</button>
+    <button type="button" data-g="apt" aria-pressed="false">AI: variety</button>
   </div>
   <div id="pk-rows"></div>
   <div class="pk-axis" id="pk-axis" aria-hidden="true"></div>
-  <p class="pk-note">Moves played, counted across all of a player's games.</p>
+  <p class="pk-note" id="pk-axis-note"></p>
   <p class="pk-status" id="pk-status" role="status" aria-live="polite"></p>
   <details>
     <summary>The numbers behind the chart</summary>
     <div class="pk-tw"><table>
-      <thead><tr><th>Milestone</th><th class="pk-r">Children who did</th><th class="pk-r">Median move</th><th class="pk-r">Adults who did</th><th class="pk-r">Median move</th></tr></thead>
+      <thead><tr><th>Milestone</th><th class="pk-r" id="pk-th-n">How many did it</th><th class="pk-r" id="pk-th-m">Median</th></tr></thead>
       <tbody id="pk-tbody"></tbody>
     </table></div>
   </details>
-  <p class="pk-src">Counted from the public gameplay logs of Lidayan, Du, Kosoy, Rufova, Abbeel and Gopnik (2026), <a href="https://github.com/alyd/humans_in_crafter_data">Humans in Crafter dataset</a>, MIT license: 26 children and 23 adults. The counts are mine and do not appear in the paper. Stone and coal cannot be mined without a pickaxe, and iron needs a stone one. The adults played about twice as many moves as the children, so compare the two groups with care.</p>
+  <p class="pk-src">Counted from the public gameplay logs of Lidayan, Du, Kosoy, Rufova, Abbeel and Gopnik (2026), <a href="https://github.com/alyd/humans_in_crafter_data">Humans in Crafter dataset</a>, MIT license. The counts are mine and do not appear in the paper. People: 26 children and 23 adults, with moves counted across all of a player's games; the adults played about twice as many moves as the children. Random AI: an agent that acts at random, split by the authors into 17 runs about as long as the adults' play. Trained AI: three kinds of agent, each trained 13 separate times for a million moves and tested every 20,000 moves, so each dot is one training run and is accurate to about 20,000 moves. One kind was rewarded for the game's achievements, one for novelty (NovelD) and one for variety of experience (APT). Stone and coal cannot be mined without a pickaxe, and iron needs a stone one.</p>
 </figure>
 <script>
 (function(){
-  var DATA={"children":[[2262,10,127,150,259,320,1199,1996,null],[1200,5,54,110,261,328,null,null,null],[2530,13,99,242,268,659,683,null,null],[3959,16,75,241,269,416,1256,null,null],[4307,21,94,305,332,1426,1687,2958,null],[1051,5,20,350,366,null,645,null,null],[2169,11,50,239,447,825,null,1069,null],[1657,8,62,145,571,722,null,null,null],[2765,16,325,622,791,1484,1482,null,null],[2331,11,115,864,869,995,1014,null,null],[1271,7,33,166,1057,1099,null,null,null],[4480,18,161,1130,1145,2496,2525,null,null],[2641,14,501,539,1149,2385,2586,null,null],[4523,22,241,1292,1308,2064,2082,null,null],[2832,17,217,488,1351,null,null,null,null],[2689,16,334,419,1438,null,null,null,null],[2925,17,1120,1315,1464,null,null,null,null],[2463,12,85,796,1656,1666,1677,null,null],[3553,21,1522,1708,2373,null,null,null,null],[3450,18,120,525,null,null,null,null,null],[1785,9,226,288,null,null,null,null,null],[2767,14,416,960,null,null,null,null,null],[1201,7,142,538,null,null,null,null,null],[1178,6,382,null,null,null,null,null,null],[4614,23,48,160,null,null,null,null,null],[1290,7,39,null,null,null,null,null,null]],"adults":[[4572,16,41,99,115,584,744,875,null],[4606,17,35,120,132,215,143,3808,3862],[4373,20,21,225,241,259,null,307,null],[4760,26,256,287,333,4228,4258,4466,null],[4962,22,77,398,400,457,4104,null,null],[4504,15,74,124,401,3182,null,3275,null],[5092,23,77,119,417,1136,1264,1248,2585],[4853,24,138,420,428,863,2486,null,null],[4982,25,66,153,495,3281,1702,3334,null],[4945,25,33,63,508,2098,2094,null,null],[5420,22,40,149,529,580,561,2068,null],[5477,24,408,560,581,751,609,840,null],[4819,21,185,319,582,4740,null,4782,null],[4977,22,59,474,754,3685,null,null,null],[4653,20,93,336,831,936,1249,1436,3036],[4077,20,86,921,935,null,null,null,null],[4863,23,203,424,1041,1105,null,null,null],[5128,28,167,1162,1170,null,null,null,null],[4870,26,382,664,1285,null,null,null,null],[4362,20,109,236,1541,1582,1709,2437,null],[4966,23,465,655,1608,1617,2013,3680,null],[4249,13,25,105,1927,1931,1940,2773,2830],[4040,21,94,474,2287,null,null,null,null]]};
+  var DATA={"children":[[2262,10,127,150,259,320,1199,1996,null],[1200,5,54,110,261,328,null,null,null],[2530,13,99,242,268,659,683,null,null],[3959,16,75,241,269,416,1256,null,null],[4307,21,94,305,332,1426,1687,2958,null],[1051,5,20,350,366,null,645,null,null],[2169,11,50,239,447,825,null,1069,null],[1657,8,62,145,571,722,null,null,null],[2765,16,325,622,791,1484,1482,null,null],[2331,11,115,864,869,995,1014,null,null],[1271,7,33,166,1057,1099,null,null,null],[4480,18,161,1130,1145,2496,2525,null,null],[2641,14,501,539,1149,2385,2586,null,null],[4523,22,241,1292,1308,2064,2082,null,null],[2832,17,217,488,1351,null,null,null,null],[2689,16,334,419,1438,null,null,null,null],[2925,17,1120,1315,1464,null,null,null,null],[2463,12,85,796,1656,1666,1677,null,null],[3553,21,1522,1708,2373,null,null,null,null],[3450,18,120,525,null,null,null,null,null],[1785,9,226,288,null,null,null,null,null],[2767,14,416,960,null,null,null,null,null],[1201,7,142,538,null,null,null,null,null],[1178,6,382,null,null,null,null,null,null],[4614,23,48,160,null,null,null,null,null],[1290,7,39,null,null,null,null,null,null]],"adults":[[4572,16,41,99,115,584,744,875,null],[4606,17,35,120,132,215,143,3808,3862],[4373,20,21,225,241,259,null,307,null],[4760,26,256,287,333,4228,4258,4466,null],[4962,22,77,398,400,457,4104,null,null],[4504,15,74,124,401,3182,null,3275,null],[5092,23,77,119,417,1136,1264,1248,2585],[4853,24,138,420,428,863,2486,null,null],[4982,25,66,153,495,3281,1702,3334,null],[4945,25,33,63,508,2098,2094,null,null],[5420,22,40,149,529,580,561,2068,null],[5477,24,408,560,581,751,609,840,null],[4819,21,185,319,582,4740,null,4782,null],[4977,22,59,474,754,3685,null,null,null],[4653,20,93,336,831,936,1249,1436,3036],[4077,20,86,921,935,null,null,null,null],[4863,23,203,424,1041,1105,null,null,null],[5128,28,167,1162,1170,null,null,null,null],[4870,26,382,664,1285,null,null,null,null],[4362,20,109,236,1541,1582,1709,2437,null],[4966,23,465,655,1608,1617,2013,3680,null],[4249,13,25,105,1927,1931,1940,2773,2830],[4040,21,94,474,2287,null,null,null,null]],"random":[[4954,17,89,1013,1105,null,null,null,null],[6684,23,136,3672,null,null,null,null,null],[8800,26,93,335,null,null,null,null,null],[4756,19,761,1395,null,null,null,null,null],[1130,3,231,null,null,null,null,null,null],[8266,30,250,460,null,null,null,null,null],[6071,20,381,null,null,null,null,null,null],[5703,22,993,1865,null,null,null,null,null],[6886,22,1548,1608,null,null,null,null,null],[2843,9,244,250,null,null,null,null,null],[2164,8,243,null,null,null,null,null,null],[5338,16,997,3001,null,null,null,null,null],[7789,26,87,200,null,null,null,null,null],[4964,17,117,2128,null,null,null,null,null],[2876,11,1165,null,null,null,null,null,null],[2380,8,781,null,null,null,null,null,null],[6194,20,821,1783,null,null,null,null,null]],"reward":[[1000000,null,40000,40000,80000,240000,340000,null,null],[1000000,null,40000,80000,80000,620000,840000,null,null],[1000000,null,40000,40000,100000,240000,480000,null,null],[1000000,null,40000,80000,100000,300000,520000,null,null],[1000000,null,40000,60000,120000,340000,560000,null,null],[1000000,null,40000,40000,120000,240000,500000,null,null],[1000000,null,40000,40000,160000,480000,980000,null,null],[1000000,null,60000,80000,160000,400000,360000,null,null],[1000000,null,40000,60000,160000,200000,340000,null,null],[1000000,null,40000,40000,180000,200000,360000,580000,null],[1000000,null,40000,100000,200000,200000,840000,null,null],[1000000,null,40000,40000,200000,320000,900000,null,null],[1000000,null,40000,40000,200000,380000,500000,null,null]],"noveld":[[1000000,null,40000,180000,180000,700000,null,null,null],[1000000,null,40000,160000,180000,360000,800000,null,null],[1000000,null,40000,400000,420000,null,null,null,null],[1000000,null,40000,300000,440000,460000,null,null,null],[1000000,null,40000,240000,460000,740000,null,null,null],[1000000,null,40000,140000,480000,620000,null,null,null],[1000000,null,40000,140000,500000,880000,null,null,null],[1000000,null,100000,300000,500000,900000,null,null,null],[1000000,null,60000,180000,580000,580000,null,null,null],[1000000,null,40000,80000,660000,null,null,null,null],[1000000,null,40000,340000,700000,null,null,null,null],[1000000,null,40000,340000,720000,null,null,null,null],[1000000,null,60000,220000,800000,980000,800000,null,null]],"apt":[[1000000,null,40000,200000,300000,null,null,null,null],[1000000,null,60000,300000,300000,null,null,null,null],[1000000,null,40000,260000,540000,null,null,null,null],[1000000,null,40000,160000,660000,null,null,null,null],[1000000,null,40000,520000,960000,null,null,null,null],[1000000,null,40000,160000,null,null,null,null,null],[1000000,null,40000,240000,null,null,null,null,null],[1000000,null,40000,420000,null,null,null,null,null],[1000000,null,80000,400000,null,null,null,null,null],[1000000,null,40000,40000,null,null,null,null,null],[1000000,null,60000,320000,null,null,null,null,null],[1000000,null,40000,160000,null,null,null,null,null],[1000000,null,40000,40000,null,null,null,null,null]]};
   var MILE=[['Collect wood','',0],['Place a table','needs wood',0],['Make a wood pickaxe','needs a table',1],['Collect stone','needs a wood pickaxe',0],['Collect coal','needs a wood pickaxe',0],['Make a stone pickaxe','needs stone',1],['Collect iron','needs a stone pickaxe',0]];
-  var XMAX=5500, G='children', picked=-1;
+  var INFO={
+    children:{plural:'children',one:'child',trained:false},
+    adults:{plural:'adults',one:'adult',trained:false},
+    random:{plural:'runs of the random agent',one:'run of the random agent',trained:false},
+    reward:{plural:'agents rewarded for game achievements',one:'agent rewarded for game achievements',trained:true},
+    noveld:{plural:'agents rewarded for novelty',one:'agent rewarded for novelty',trained:true},
+    apt:{plural:'agents rewarded for variety',one:'agent rewarded for variety',trained:true}
+  };
+  var G='children', picked=-1;
   function $(id){return document.getElementById(id)}
   function fmt(n){return n.toLocaleString('en-US')}
   function median(a){a=a.slice().sort(function(x,y){return x-y});var n=a.length;return n?(n%2?a[(n-1)/2]:Math.round((a[n/2-1]+a[n/2])/2)):null}
   function reached(g,m){return DATA[g].map(function(p){return p[2+m]}).filter(function(v){return v!==null})}
+  function xmax(){return INFO[G].trained?1000000:5500}
+  function unit(){return INFO[G].trained?'training moves':'moves'}
   function draw(){
-    var P=DATA[G];
+    var P=DATA[G], X=xmax(), T=INFO[G].trained;
     $('pk-rows').innerHTML=MILE.map(function(m,mi){
       var n=reached(G,mi).length;
       return '<div class="pk-row'+(m[2]?' pk-tool':'')+'"><div class="pk-lab"><b>'+m[0]+(m[1]?' <small>'+m[1]+'</small>':'')+'</b><span>'+n+' of '+P.length+'</span></div><div class="pk-track">'+
-        P.map(function(p,pi){var v=p[2+mi];return v===null?'':'<i data-p="'+pi+'" style="left:'+(100*v/XMAX).toFixed(2)+'%;top:'+(2+(pi%3)*6)+'px"'+(pi===picked?' class="pk-on"':'')+'></i>'}).join('')+'</div></div>';
+        P.map(function(p,pi){var v=p[2+mi];return v===null?'':'<i data-p="'+pi+'" style="left:'+(100*v/X).toFixed(2)+'%;top:'+(2+(pi%3)*6)+'px"'+(pi===picked?' class="pk-on"':'')+'></i>'}).join('')+'</div></div>';
     }).join('');
+    var ticks=T?[0,200000,400000,600000,800000,1000000]:[0,1000,2000,3000,4000,5000];
+    $('pk-axis').innerHTML=ticks.map(function(v){return '<span style="left:'+(100*v/X).toFixed(2)+'%">'+(T&&v?(v===1000000?'1M':(v/1000)+'k'):fmt(v))+'</span>'}).join('');
+    $('pk-axis-note').innerHTML=T
+      ? '<span class="pk-scale">Training moves before a test game first showed it. This scale runs to 1,000,000. The scale for people runs to 5,500.</span>'
+      : 'Moves played, counted across all of a player\'s games.';
     $('pk').className='pk'+(picked>=0?' pk-picked':'');
-    $('pk-b-children').setAttribute('aria-pressed',String(G==='children'));
-    $('pk-b-adults').setAttribute('aria-pressed',String(G==='adults'));
+    var bs=document.querySelectorAll('#pk .pk-seg button');
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed',String(bs[i].getAttribute('data-g')===G));
+    $('pk-th-n').textContent='How many of the '+P.length+' did it';
+    $('pk-th-m').textContent='Median '+unit();
+    $('pk-tbody').innerHTML=MILE.map(function(m,mi){var c=reached(G,mi);return '<tr><th scope="row">'+m[0]+'</th><td class="pk-r">'+c.length+'</td><td class="pk-r">'+(c.length?fmt(median(c)):'')+'</td></tr>'}).join('');
     status();
   }
   function status(){
-    var P=DATA[G], who=G==='children'?'child':'adult';
+    var P=DATA[G], I=INFO[G];
     if(picked<0){
-      var n=reached(G,2).length;
-      $('pk-status').textContent=(n===P.length?'All '+n:n+' of the '+P.length)+' '+G+' made a wood pickaxe. Nobody in either group collected stone or coal before making one.';
-      return;
+      var r=reached(G,2), n=r.length, s;
+      if(n===0) s='None of the '+P.length+' '+I.plural+' made a wood pickaxe.';
+      else s=(n===P.length?'All '+n:n+' of the '+P.length)+' '+I.plural+' made a wood pickaxe, '+(n===1?'at move '+fmt(r[0]):'after a median of '+(I.trained?'about ':'')+fmt(median(r))+' '+unit())+'.';
+      if(G!=='children'&&G!=='adults') s+=' The median child who made one took '+fmt(median(reached('children',2)))+' moves and the median adult '+fmt(median(reached('adults',2)))+'.';
+      else s+=' Nobody collected stone or coal before making one.';
+      $('pk-status').textContent=s; return;
     }
     var p=P[picked], did=[], not=[];
-    MILE.forEach(function(m,mi){var v=p[2+mi]; if(v===null) not.push(m[0].toLowerCase()); else did.push(m[0].toLowerCase()+' at move '+fmt(v))});
-    $('pk-status').textContent='This '+who+' played '+fmt(p[0])+' moves over '+p[1]+' games. First time for each: '+did.join(', ')+'.'+(not.length?' Never did: '+not.join(', ')+'.':'');
+    MILE.forEach(function(m,mi){var v=p[2+mi]; if(v===null) not.push(m[0].toLowerCase()); else did.push(m[0].toLowerCase()+' at '+(I.trained?'about ':'move ')+fmt(v))});
+    $('pk-status').textContent=(I.trained?'This '+I.one+' trained for 1,000,000 moves. First test game showing each, in training moves: ':'This '+I.one+' played '+fmt(p[0])+' moves over '+p[1]+' games. First time for each: ')+(did.length?did.join(', '):'none')+'.'+(not.length?' Never did: '+not.join(', ')+'.':'');
   }
   function pick(pi){picked=pi; draw()}
   $('pk-rows').addEventListener('click',function(e){var t=e.target; if(t.tagName==='I'){var pi=+t.getAttribute('data-p'); pick(pi===picked?-1:pi)} else pick(-1)});
   $('pk-rows').addEventListener('mouseover',function(e){var t=e.target; if(t.tagName==='I'){var pi=+t.getAttribute('data-p'); if(pi!==picked) pick(pi)}});
-  $('pk-b-children').onclick=function(){G='children';picked=-1;draw()};
-  $('pk-b-adults').onclick=function(){G='adults';picked=-1;draw()};
-  $('pk-axis').innerHTML=[0,1000,2000,3000,4000,5000].map(function(v){return '<span style="left:'+(100*v/XMAX).toFixed(2)+'%">'+fmt(v)+'</span>'}).join('');
-  $('pk-tbody').innerHTML=MILE.map(function(m,mi){
-    var c=reached('children',mi), a=reached('adults',mi);
-    return '<tr><th scope="row">'+m[0]+'</th><td class="pk-r">'+c.length+' of '+DATA.children.length+'</td><td class="pk-r">'+(c.length?fmt(median(c)):'')+'</td><td class="pk-r">'+a.length+' of '+DATA.adults.length+'</td><td class="pk-r">'+(a.length?fmt(median(a)):'')+'</td></tr>';
-  }).join('');
+  var bs=document.querySelectorAll('#pk .pk-seg button');
+  for(var i=0;i<bs.length;i++) bs[i].onclick=function(){G=this.getAttribute('data-g');picked=-1;draw()};
   draw();
 })();
 </script>
