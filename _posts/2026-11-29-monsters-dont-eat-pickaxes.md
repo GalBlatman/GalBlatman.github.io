@@ -59,8 +59,8 @@ The fourth monster will still eat at random tomorrow. The coal might be worth co
 
 Levinthal, D. A., & Schliesmann, D. (2025). Cautious exploitation: Learning and search in problems of evaluation and discovery. *Organization Science, 36*(2), 903–917. [https://doi.org/10.1287/orsc.2023.17538](https://doi.org/10.1287/orsc.2023.17538)
 
-Lidayan, A., Du, Y., Kosoy, E., Rufova, M., Abbeel, P., & Gopnik, A. (2026). Intrinsically motivated humans and agents in open-world exploration. *Proceedings of the National Academy of Sciences, 123*(45), e2612366123. [https://doi.org/10.1073/pnas.2612366123](https://doi.org/10.1073/pnas.2612366123) Data: [https://github.com/alyd/humans_in_crafter_data](https://github.com/alyd/humans_in_crafter_data)
+Lidayan, A., Du, Y., Kosoy, E., Rufova, M., Abbeel, P., & Gopnik, A. (2026). Intrinsically motivated humans and agents in open-world exploration. *Proceedings of the National Academy of Sciences, 123*(45), e2612366123. [https://doi.org/10.1073/pnas.2612366123](https://doi.org/10.1073/pnas.2612366123) Data: [Humans in Crafter dataset](https://github.com/alyd/humans_in_crafter_data)
 
 March, J. G. (1991). Exploration and exploitation in organizational learning. *Organization Science, 2*(1), 71–87. [https://doi.org/10.1287/orsc.2.1.71](https://doi.org/10.1287/orsc.2.1.71)
 
-Ten, A., Kaushik, P., Oudeyer, P.-Y., & Gottlieb, J. (2021). Humans monitor learning progress in curiosity-driven exploration. *Nature Communications, 12*, 5972. [https://doi.org/10.1038/s41467-021-26196-w](https://doi.org/10.1038/s41467-021-26196-w) Data and code: [https://doi.org/10.5281/zenodo.5179939](https://doi.org/10.5281/zenodo.5179939)
+Ten, A., Kaushik, P., Oudeyer, P.-Y., & Gottlieb, J. (2021). Humans monitor learning progress in curiosity-driven exploration. *Nature Communications, 12*, 5972. [https://doi.org/10.1038/s41467-021-26196-w](https://doi.org/10.1038/s41467-021-26196-w) Data and code: [Zenodo archive](https://doi.org/10.5281/zenodo.5179939)

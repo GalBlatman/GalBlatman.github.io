@@ -26,7 +26,8 @@
 .pk .pk-axis span:last-child{transform:translateX(-100%)}
 .pk .pk-note{color:var(--muted);font-size:.76rem;margin:.2rem 0 0}
 .pk .pk-status{background:var(--paper);border-left:3px solid var(--spruce);padding:.5rem .7rem;margin:.7rem 0 .5rem;min-height:2.6rem}
-.pk table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.82rem;margin:.4rem 0}
+.pk .pk-tw{overflow-x:auto}
+.pk table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.78rem;margin:.4rem 0}
 .pk th,.pk td{border-bottom:1px solid var(--line);padding:.4rem .3rem;text-align:left}
 .pk td.pk-r,.pk th.pk-r{text-align:right}
 .pk details{margin:.6rem 0}
@@ -46,10 +47,10 @@
   <p class="pk-status" id="pk-status" role="status" aria-live="polite"></p>
   <details>
     <summary>The numbers behind the chart</summary>
-    <table>
+    <div class="pk-tw"><table>
       <thead><tr><th>Milestone</th><th class="pk-r">Children who did</th><th class="pk-r">Median move</th><th class="pk-r">Adults who did</th><th class="pk-r">Median move</th></tr></thead>
       <tbody id="pk-tbody"></tbody>
-    </table>
+    </table></div>
   </details>
   <p class="pk-src">Counted from the public gameplay logs of Lidayan, Du, Kosoy, Rufova, Abbeel and Gopnik (2026), <a href="https://github.com/alyd/humans_in_crafter_data">Humans in Crafter dataset</a>, MIT license: 26 children and 23 adults. The counts are mine and do not appear in the paper. Stone and coal cannot be mined without a pickaxe, and iron needs a stone one. The adults played about twice as many moves as the children, so compare the two groups with care.</p>
 </figure>
